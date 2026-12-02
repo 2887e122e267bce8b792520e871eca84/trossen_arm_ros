@@ -404,6 +404,12 @@ def launch_setup(context, *args, **kwargs):
             ),
             Node(
                 package='armor_control_py',
+                executable='pcf_bridge',
+                name='pcf_bridge',
+                output={'both': 'screen'},
+            ),
+            Node(
+                package='armor_control_py',
                 executable='ads48_bridge',
                 name='ads48_bridge',
                 output='log',
@@ -438,24 +444,24 @@ def launch_setup(context, *args, **kwargs):
                 name='estop_button',
                 output={'both': 'log'},
             ),
-            Node(
-                package='armor_control_py',
-                executable='vibration_rack',
-                name='vibration_rack',
-                output={'both': 'log'},
-            ),
+            # Node(
+            #     package='armor_control_py',
+            #     executable='vibration_rack',
+            #     name='vibration_rack',
+            #     output={'both': 'log'},
+            # ),
             Node(
                 package='armor_control_py',
                 executable='stop_button',
                 name='stop_button',
                 output={'both': 'log'},
             ),
-            # Node(
-            #     package='armor_control_py',
-            #     executable='pause_button',
-            #     name='pause_button',
-            #     output={'both': 'screen'},
-            # ),
+            Node(
+                package='armor_control_py',
+                executable='pause_button',
+                name='pause_button',
+                output={'both': 'screen'},
+            ),
             # Node(
             #     package='armor_record',
             #     executable='recorder_node',
