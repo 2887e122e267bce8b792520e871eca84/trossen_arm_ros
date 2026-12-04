@@ -21,23 +21,17 @@
         <chain base_link="${prefix}base_link" tip_link="${prefix}ee_gripper_link"/>
     </group>
     <group name="gripper">
-        <xacro:if value="${srdf_use_suction_cup}">
+        <xacro:if value="$(arg use_suction_cup)">
             <joint name="${prefix}robot_mount_and_link_6"/>
-            <joint name="${prefix}Pillar_1_and_Robot_Mount"/>
-            <joint name="${prefix}Suction_Mount_and_Pillar_1"/>
-            <joint name="${prefix}Pillar_2_and_Suction_Mount"/>
-            <joint name="${prefix}Pillar_4_and_Suction_Mount"/>
-            <joint name="${prefix}Tube_and_Suction_Mount"/>
-            <joint name="${prefix}Connector_and_Tube"/>
-            <joint name="${prefix}Suction_Cup_and_Connector"/>
-            <joint name="${prefix}Pillar_3_and_Robot_Mount"/>
         </xacro:if>
-        <link name="${prefix}carriage_left" />
-        <link name="${prefix}carriage_right" />
-        <link name="${prefix}gripper_left" />
-        <link name="${prefix}gripper_right" />
-        <joint name="${prefix}left_carriage_joint"/>
-        <passive_joint name="${prefix}right_carriage_joint"/>
+        <xacro:unless value="$(arg use_suction_cup)">
+            <link name="${prefix}carriage_left" />
+            <link name="${prefix}carriage_right" />
+            <link name="${prefix}gripper_left" />
+            <link name="${prefix}gripper_right" />
+            <joint name="${prefix}left_carriage_joint"/>
+            <passive_joint name="${prefix}right_carriage_joint"/>
+        </xacro:unless>
     </group>
     <!--GROUP STATES: Purpose: Define a named state for a particular group, in terms of joint values. This is useful to define states like 'folded arms'-->
     <group_state name="sleep" group="arm">
@@ -56,45 +50,26 @@
         <joint name="${prefix}joint_4" value="0"/>
         <joint name="${prefix}joint_5" value="0"/>
     </group_state>
-    <group_state name="close" group="gripper">
-        <joint name="${prefix}left_carriage_joint" value="0.0"/>
-        <joint name="${prefix}right_carriage_joint" value="0.0"/>
-    </group_state>
-    <group_state name="open" group="gripper">
-        <joint name="${prefix}left_carriage_joint" value="0.044"/>
-        <joint name="${prefix}right_carriage_joint" value="0.044"/>
-    </group_state>
-    <group_state name="half_open" group="gripper">
-        <joint name="${prefix}left_carriage_joint" value="0.0055"/>
-        <joint name="${prefix}right_carriage_joint" value="0.0055"/>
-    </group_state>
+
+    <xacro:unless value="$(arg use_suction_cup)">
+        <group_state name="close" group="gripper">
+            <joint name="${prefix}left_carriage_joint" value="0.0"/>
+            <joint name="${prefix}right_carriage_joint" value="0.0"/>
+        </group_state>
+        <group_state name="open" group="gripper">
+            <joint name="${prefix}left_carriage_joint" value="0.044"/>
+            <joint name="${prefix}right_carriage_joint" value="0.044"/>
+        </group_state>
+        <group_state name="half_open" group="gripper">
+            <joint name="${prefix}left_carriage_joint" value="0.0055"/>
+            <joint name="${prefix}right_carriage_joint" value="0.0055"/>
+        </group_state>
+    </xacro:unless>
     <!--END EFFECTOR: Purpose: Represent information about an end effector.-->
     <end_effector name="gripper" parent_link="${prefix}ee_gripper_link" group="gripper" parent_group="arm"/>
     <!--DISABLE COLLISIONS: By default it is assumed that any link of the robot could potentially come into collision with any other link in the robot. This tag disables collision checking between a specified pair of links. -->
     <disable_collisions link1="${prefix}base_link" link2="${prefix}link_1" reason="Adjacent"/>
     <disable_collisions link1="${prefix}base_link" link2="${prefix}link_2" reason="Never"/>
-    <disable_collisions link1="${prefix}carriage_left" link2="${prefix}carriage_right" reason="Never"/>
-    <disable_collisions link1="${prefix}carriage_left" link2="${prefix}gripper_left" reason="Adjacent"/>
-    <disable_collisions link1="${prefix}carriage_left" link2="${prefix}gripper_right" reason="Never"/>
-    <disable_collisions link1="${prefix}carriage_left" link2="${prefix}link_3" reason="Never"/>
-    <disable_collisions link1="${prefix}carriage_left" link2="${prefix}link_4" reason="Never"/>
-    <disable_collisions link1="${prefix}carriage_left" link2="${prefix}link_5" reason="Never"/>
-    <disable_collisions link1="${prefix}carriage_left" link2="${prefix}link_6" reason="Adjacent"/>
-    <disable_collisions link1="${prefix}carriage_right" link2="${prefix}gripper_left" reason="Never"/>
-    <disable_collisions link1="${prefix}carriage_right" link2="${prefix}gripper_right" reason="Adjacent"/>
-    <disable_collisions link1="${prefix}carriage_right" link2="${prefix}link_3" reason="Never"/>
-    <disable_collisions link1="${prefix}carriage_right" link2="${prefix}link_4" reason="Never"/>
-    <disable_collisions link1="${prefix}carriage_right" link2="${prefix}link_5" reason="Never"/>
-    <disable_collisions link1="${prefix}carriage_right" link2="${prefix}link_6" reason="Adjacent"/>
-    <disable_collisions link1="${prefix}gripper_left" link2="${prefix}gripper_right" reason="Never"/>
-    <disable_collisions link1="${prefix}gripper_left" link2="${prefix}link_3" reason="Never"/>
-    <disable_collisions link1="${prefix}gripper_left" link2="${prefix}link_4" reason="Never"/>
-    <disable_collisions link1="${prefix}gripper_left" link2="${prefix}link_5" reason="Never"/>
-    <disable_collisions link1="${prefix}gripper_left" link2="${prefix}link_6" reason="Default"/>
-    <disable_collisions link1="${prefix}gripper_right" link2="${prefix}link_3" reason="Never"/>
-    <disable_collisions link1="${prefix}gripper_right" link2="${prefix}link_4" reason="Never"/>
-    <disable_collisions link1="${prefix}gripper_right" link2="${prefix}link_5" reason="Never"/>
-    <disable_collisions link1="${prefix}gripper_right" link2="${prefix}link_6" reason="Default"/>
     <disable_collisions link1="${prefix}link_1" link2="${prefix}link_2" reason="Adjacent"/>
     <disable_collisions link1="${prefix}link_2" link2="${prefix}link_3" reason="Adjacent"/>
     <disable_collisions link1="${prefix}link_2" link2="${prefix}link_5" reason="Adjacent"/>  <!-- links 2 and 5 are in contact at rest -->
@@ -106,114 +81,42 @@
     <disable_collisions link1="${prefix}link_5" link2="${prefix}link_6" reason="Adjacent"/>
 
     <xacro:if value="${srdf_use_suction_cup}">
-        <disable_collisions link1="${prefix}Connector" link2="${prefix}Pillar_1" reason="Never"/>
-        <disable_collisions link1="${prefix}Connector" link2="${prefix}Pillar_2" reason="Never"/>
-        <disable_collisions link1="${prefix}Connector" link2="${prefix}Pillar_3" reason="Never"/>
-        <disable_collisions link1="${prefix}Connector" link2="${prefix}Pillar_4" reason="Never"/>
-        <disable_collisions link1="${prefix}Connector" link2="${prefix}Robot_Mount" reason="Never"/>
-        <disable_collisions link1="${prefix}Connector" link2="${prefix}Suction_Cup" reason="Adjacent"/>
-        <disable_collisions link1="${prefix}Connector" link2="${prefix}Suction_Mount" reason="Default"/>
-        <disable_collisions link1="${prefix}Connector" link2="${prefix}Tube" reason="Adjacent"/>
-        <disable_collisions link1="${prefix}Connector" link2="${prefix}carriage_left" reason="Never"/>
-        <disable_collisions link1="${prefix}Connector" link2="${prefix}carriage_right" reason="Never"/>
-        <disable_collisions link1="${prefix}Connector" link2="${prefix}gripper_left" reason="Never"/>
-        <disable_collisions link1="${prefix}Connector" link2="${prefix}gripper_right" reason="Never"/>
-        <disable_collisions link1="${prefix}Connector" link2="${prefix}link_3" reason="Never"/>
-        <disable_collisions link1="${prefix}Connector" link2="${prefix}link_4" reason="Never"/>
-        <disable_collisions link1="${prefix}Connector" link2="${prefix}link_5" reason="Never"/>
-        <disable_collisions link1="${prefix}Connector" link2="${prefix}link_6" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_1" link2="${prefix}Pillar_2" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_1" link2="${prefix}Pillar_3" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_1" link2="${prefix}Pillar_4" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_1" link2="${prefix}Robot_Mount" reason="Adjacent"/>
-        <disable_collisions link1="${prefix}Pillar_1" link2="${prefix}Suction_Cup" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_1" link2="${prefix}Suction_Mount" reason="Adjacent"/>
-        <disable_collisions link1="${prefix}Pillar_1" link2="${prefix}Tube" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_1" link2="${prefix}carriage_left" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_1" link2="${prefix}carriage_right" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_1" link2="${prefix}gripper_left" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_1" link2="${prefix}gripper_right" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_1" link2="${prefix}link_3" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_1" link2="${prefix}link_4" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_1" link2="${prefix}link_5" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_1" link2="${prefix}link_6" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_2" link2="${prefix}Pillar_3" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_2" link2="${prefix}Pillar_4" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_2" link2="${prefix}Robot_Mount" reason="Default"/>
-        <disable_collisions link1="${prefix}Pillar_2" link2="${prefix}Suction_Cup" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_2" link2="${prefix}Suction_Mount" reason="Adjacent"/>
-        <disable_collisions link1="${prefix}Pillar_2" link2="${prefix}Tube" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_2" link2="${prefix}carriage_left" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_2" link2="${prefix}carriage_right" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_2" link2="${prefix}gripper_left" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_2" link2="${prefix}gripper_right" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_2" link2="${prefix}link_3" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_2" link2="${prefix}link_4" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_2" link2="${prefix}link_5" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_2" link2="${prefix}link_6" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_3" link2="${prefix}Pillar_4" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_3" link2="${prefix}Robot_Mount" reason="Adjacent"/>
-        <disable_collisions link1="${prefix}Pillar_3" link2="${prefix}Suction_Cup" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_3" link2="${prefix}Suction_Mount" reason="Default"/>
-        <disable_collisions link1="${prefix}Pillar_3" link2="${prefix}Tube" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_3" link2="${prefix}carriage_left" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_3" link2="${prefix}carriage_right" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_3" link2="${prefix}gripper_left" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_3" link2="${prefix}gripper_right" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_3" link2="${prefix}link_3" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_3" link2="${prefix}link_4" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_3" link2="${prefix}link_5" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_3" link2="${prefix}link_6" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_4" link2="${prefix}Suction_Cup" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_4" link2="${prefix}Suction_Mount" reason="Adjacent"/>
-        <disable_collisions link1="${prefix}Pillar_4" link2="${prefix}Tube" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_4" link2="${prefix}carriage_left" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_4" link2="${prefix}carriage_right" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_4" link2="${prefix}gripper_left" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_4" link2="${prefix}gripper_right" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_4" link2="${prefix}link_3" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_4" link2="${prefix}link_4" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_4" link2="${prefix}link_5" reason="Never"/>
-        <disable_collisions link1="${prefix}Pillar_4" link2="${prefix}link_6" reason="Never"/>
-        <disable_collisions link1="${prefix}Robot_Mount" link2="${prefix}Suction_Cup" reason="Never"/>
-        <disable_collisions link1="${prefix}Robot_Mount" link2="${prefix}Suction_Mount" reason="Never"/>
-        <disable_collisions link1="${prefix}Robot_Mount" link2="${prefix}Tube" reason="Never"/>
-        <disable_collisions link1="${prefix}Robot_Mount" link2="${prefix}carriage_left" reason="Never"/>
-        <disable_collisions link1="${prefix}Robot_Mount" link2="${prefix}carriage_right" reason="Never"/>
-        <disable_collisions link1="${prefix}Robot_Mount" link2="${prefix}gripper_left" reason="Never"/>
-        <disable_collisions link1="${prefix}Robot_Mount" link2="${prefix}gripper_right" reason="Never"/>
-        <disable_collisions link1="${prefix}Robot_Mount" link2="${prefix}link_3" reason="Never"/>
-        <disable_collisions link1="${prefix}Robot_Mount" link2="${prefix}link_4" reason="Never"/>
-        <disable_collisions link1="${prefix}Robot_Mount" link2="${prefix}link_5" reason="Never"/>
-        <disable_collisions link1="${prefix}Robot_Mount" link2="${prefix}link_6" reason="Adjacent"/>
-        <disable_collisions link1="${prefix}Suction_Cup" link2="${prefix}Suction_Mount" reason="Never"/>
-        <disable_collisions link1="${prefix}Suction_Cup" link2="${prefix}Tube" reason="Never"/>
-        <disable_collisions link1="${prefix}Suction_Cup" link2="${prefix}carriage_left" reason="Never"/>
-        <disable_collisions link1="${prefix}Suction_Cup" link2="${prefix}carriage_right" reason="Never"/>
-        <disable_collisions link1="${prefix}Suction_Cup" link2="${prefix}gripper_left" reason="Never"/>
-        <disable_collisions link1="${prefix}Suction_Cup" link2="${prefix}gripper_right" reason="Never"/>
-        <disable_collisions link1="${prefix}Suction_Cup" link2="${prefix}link_3" reason="Never"/>
-        <disable_collisions link1="${prefix}Suction_Cup" link2="${prefix}link_4" reason="Never"/>
-        <disable_collisions link1="${prefix}Suction_Cup" link2="${prefix}link_5" reason="Never"/>
-        <disable_collisions link1="${prefix}Suction_Cup" link2="${prefix}link_6" reason="Never"/>
-        <disable_collisions link1="${prefix}Suction_Mount" link2="${prefix}Tube" reason="Adjacent"/>
-        <disable_collisions link1="${prefix}Suction_Mount" link2="${prefix}carriage_left" reason="Never"/>
-        <disable_collisions link1="${prefix}Suction_Mount" link2="${prefix}carriage_right" reason="Never"/>
-        <disable_collisions link1="${prefix}Suction_Mount" link2="${prefix}gripper_left" reason="Never"/>
-        <disable_collisions link1="${prefix}Suction_Mount" link2="${prefix}gripper_right" reason="Never"/>
-        <disable_collisions link1="${prefix}Suction_Mount" link2="${prefix}link_3" reason="Never"/>
-        <disable_collisions link1="${prefix}Suction_Mount" link2="${prefix}link_4" reason="Never"/>
-        <disable_collisions link1="${prefix}Suction_Mount" link2="${prefix}link_5" reason="Never"/>
-        <disable_collisions link1="${prefix}Suction_Mount" link2="${prefix}link_6" reason="Never"/>
-        <disable_collisions link1="${prefix}Tube" link2="${prefix}carriage_left" reason="Never"/>
-        <disable_collisions link1="${prefix}Tube" link2="${prefix}carriage_right" reason="Never"/>
-        <disable_collisions link1="${prefix}Tube" link2="${prefix}gripper_left" reason="Never"/>
-        <disable_collisions link1="${prefix}Tube" link2="${prefix}gripper_right" reason="Never"/>
-        <disable_collisions link1="${prefix}Tube" link2="${prefix}link_3" reason="Never"/>
-        <disable_collisions link1="${prefix}Tube" link2="${prefix}link_4" reason="Never"/>
-        <disable_collisions link1="${prefix}Tube" link2="${prefix}link_5" reason="Never"/>
-        <disable_collisions link1="${prefix}Tube" link2="${prefix}link_6" reason="Never"/>
+        <disable_collisions link1="${prefix}Limit_Switch_Housing" link2="${prefix}ZPT32BSJ10-B5-A10" reason="Adjacent"/>
+        <disable_collisions link1="${prefix}Limit_Switch_Housing" link2="${prefix}limit_switch_holder_2" reason="Adjacent"/>
+        <disable_collisions link1="${prefix}Limit_Switch_Housing" link2="${prefix}link_5" reason="Default"/>
+        <disable_collisions link1="${prefix}Limit_Switch_Housing" link2="${prefix}link_6" reason="Default"/>
+        <disable_collisions link1="${prefix}ZPT32BSJ10-B5-A10" link2="${prefix}limit_switch_holder_2" reason="Never"/>
+        <disable_collisions link1="${prefix}ZPT32BSJ10-B5-A10" link2="${prefix}link_5" reason="Never"/>
+        <disable_collisions link1="${prefix}ZPT32BSJ10-B5-A10" link2="${prefix}link_6" reason="Never"/>
+        <disable_collisions link1="${prefix}limit_switch_holder_2" link2="${prefix}link_3" reason="Never"/>
+        <disable_collisions link1="${prefix}limit_switch_holder_2" link2="${prefix}link_5" reason="Default"/>
+        <disable_collisions link1="${prefix}limit_switch_holder_2" link2="${prefix}link_6" reason="Adjacent"/>
     </xacro:if>
+
+    <xacro:unless value="$(arg use_suction_cup)">
+        <disable_collisions link1="${prefix}carriage_left" link2="${prefix}carriage_right" reason="Never"/>
+        <disable_collisions link1="${prefix}carriage_left" link2="${prefix}gripper_left" reason="Adjacent"/>
+        <disable_collisions link1="${prefix}carriage_left" link2="${prefix}gripper_right" reason="Never"/>
+        <disable_collisions link1="${prefix}carriage_left" link2="${prefix}link_3" reason="Never"/>
+        <disable_collisions link1="${prefix}carriage_left" link2="${prefix}link_4" reason="Never"/>
+        <disable_collisions link1="${prefix}carriage_left" link2="${prefix}link_5" reason="Never"/>
+        <disable_collisions link1="${prefix}carriage_left" link2="${prefix}link_6" reason="Adjacent"/>
+        <disable_collisions link1="${prefix}carriage_right" link2="${prefix}gripper_left" reason="Never"/>
+        <disable_collisions link1="${prefix}carriage_right" link2="${prefix}gripper_right" reason="Adjacent"/>
+        <disable_collisions link1="${prefix}carriage_right" link2="${prefix}link_3" reason="Never"/>
+        <disable_collisions link1="${prefix}carriage_right" link2="${prefix}link_4" reason="Never"/>
+        <disable_collisions link1="${prefix}carriage_right" link2="${prefix}link_5" reason="Never"/>
+        <disable_collisions link1="${prefix}carriage_right" link2="${prefix}link_6" reason="Adjacent"/>
+        <disable_collisions link1="${prefix}gripper_left" link2="${prefix}gripper_right" reason="Never"/>
+        <disable_collisions link1="${prefix}gripper_left" link2="${prefix}link_3" reason="Never"/>
+        <disable_collisions link1="${prefix}gripper_left" link2="${prefix}link_4" reason="Never"/>
+        <disable_collisions link1="${prefix}gripper_left" link2="${prefix}link_5" reason="Never"/>
+        <disable_collisions link1="${prefix}gripper_left" link2="${prefix}link_6" reason="Default"/>
+        <disable_collisions link1="${prefix}gripper_right" link2="${prefix}link_3" reason="Never"/>
+        <disable_collisions link1="${prefix}gripper_right" link2="${prefix}link_4" reason="Never"/>
+        <disable_collisions link1="${prefix}gripper_right" link2="${prefix}link_5" reason="Never"/>
+        <disable_collisions link1="${prefix}gripper_right" link2="${prefix}link_6" reason="Default"/>
+    </xacro:unless>
 
     <xacro:if value="${arm_variant == 'follower'}">
         <disable_collisions link1="${prefix}camera_link" link2="${prefix}camera_mount_d405" reason="Adjacent"/>
